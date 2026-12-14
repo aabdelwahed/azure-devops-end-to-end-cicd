@@ -1,0 +1,13 @@
+[Unit]
+Description=ReleaseGuard lab service
+[Service]
+Type=simple
+WorkingDirectory=/opt/ado-lab/current
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/local/bin/node --require ./telemetry.cjs server.cjs
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+[Install]
+WantedBy=default.target

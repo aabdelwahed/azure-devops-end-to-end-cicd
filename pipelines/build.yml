@@ -1,0 +1,60 @@
+parameters:
+- name: buildPool
+  type: object
+  default:
+    vmImage: ubuntu-24.04
+- name: hosted
+  type: boolean
+  default: true
+stages:
+- stage: Build
+  displayName: Validate, scan and package
+  jobs:
+  - job: CI
+    pool: ${{ parameters.buildPool }}
+    workspace:
+      clean: all
+    steps:
+    - checkout: self
+      clean: true
+      persistCredentials: false
+    - task: UseNode@1
+      inputs:
+        version: '24.x'
+    - ${{ if eq(parameters.hosted, true) }}:
+      - bash: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y nginx zip
+        displayName: Install ephemeral build tools
+    - bash: |
+        set -euo pipefail
+        cd app
+        npm ci --ignore-scripts --no-audit --no-fund
+        cd ..
+        mkdir -p reports
+        node --check app/public/app.js
+        node --test --test-reporter=junit --test-reporter-destination=reports/junit.xml tests/app.test.cjs
+        bash scripts/check-nginx.sh
+      displayName: Test app and Nginx configuration
+    - task: PublishTestResults@2
+      condition: succeededOrFailed()
+      inputs:
+        testResultsFormat: JUnit
+        testResultsFiles: reports/junit.xml
+        failTaskOnFailedTests: true
+        failTaskOnMissingResultsFile: true
+    - bash: |
+        set -euo pipefail
+        az bicep install
+        az bicep version
+        bash scripts/scan.sh
+      displayName: Compile Bicep and enforce Trivy gates
+      env:
+        TRIVY_IMAGE: $(TRIVY_IMAGE)
+    - bash: |
+        set -euo pipefail
+        bash scripts/package.sh "$(Build.ArtifactStagingDirectory)/release" "$(Build.SourceVersion)"
+      displayName: Create immutable release bundle
+    - publish: $(Build.ArtifactStagingDirectory)/release
+      artifact: release

@@ -1,0 +1,95 @@
+# Manual release pipeline; run only from protected main.
+trigger: none
+pr: none
+parameters:
+- name: enableTelemetry
+  type: boolean
+  default: false
+lockBehavior: sequential
+stages:
+- template: pipelines/build.yml
+- template: pipelines/local-deploy.yml
+  parameters:
+    stage: LocalStaging
+    dependsOn: Build
+    environment: local-staging
+- template: pipelines/local-deploy.yml
+  parameters:
+    stage: LocalProduction
+    dependsOn: LocalStaging
+    environment: local-production
+- stage: InfraPreview
+  dependsOn: LocalProduction
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+  - job: WhatIf
+    pool:
+      vmImage: ubuntu-24.04
+    steps:
+    - checkout: none
+    - download: current
+      artifact: release
+    - task: AzureCLI@2
+      inputs:
+        azureSubscription: ado-lab-arm
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          set -euo pipefail
+          [[ $LAB_PREFIX =~ ^[a-z0-9]{4,12}$ ]] || exit 1
+          cd "$(Pipeline.Workspace)/release"
+          sha256sum -c SHA256SUMS
+          az deployment group what-if -g "$LAB_RG" --template-file main.bicep --parameters prefix="$LAB_PREFIX" enableTelemetry="$ENABLE_TELEMETRY"
+      env:
+        LAB_RG: $(LAB_RG)
+        LAB_PREFIX: $(LAB_PREFIX)
+        ${{ if eq(parameters.enableTelemetry, true) }}:
+          ENABLE_TELEMETRY: 'true'
+        ${{ else }}:
+          ENABLE_TELEMETRY: 'false'
+- stage: InfraApply
+  dependsOn: InfraPreview
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+  - deployment: Provision
+    pool:
+      vmImage: ubuntu-24.04
+    environment: azure-infrastructure
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: none
+          - download: none
+          - download: current
+            artifact: release
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: ado-lab-arm
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                cd "$(Pipeline.Workspace)/release"
+                sha256sum -c SHA256SUMS
+                [[ $LAB_PREFIX =~ ^[a-z0-9]{4,12}$ ]] || exit 1
+                az deployment group create -g "$LAB_RG" -n "lab-$(Build.BuildId)" --mode Incremental --template-file main.bicep --parameters prefix="$LAB_PREFIX" enableTelemetry="$ENABLE_TELEMETRY" --output none
+            env:
+              LAB_RG: $(LAB_RG)
+              LAB_PREFIX: $(LAB_PREFIX)
+              ${{ if eq(parameters.enableTelemetry, true) }}:
+                ENABLE_TELEMETRY: 'true'
+              ${{ else }}:
+                ENABLE_TELEMETRY: 'false'
+- template: pipelines/cloud-deploy.yml
+  parameters:
+    stage: AzureStaging
+    dependsOn: InfraApply
+    environment: azure-staging
+    outputName: stagingName
+- template: pipelines/cloud-deploy.yml
+  parameters:
+    stage: AzureProduction
+    dependsOn: AzureStaging
+    environment: azure-production
+    outputName: productionName

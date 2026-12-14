@@ -1,0 +1,30 @@
+parameters:
+- name: stage
+  type: string
+- name: dependsOn
+  type: string
+- name: environment
+  type: string
+stages:
+- stage: ${{ parameters.stage }}
+  dependsOn: ${{ parameters.dependsOn }}
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+  - deployment: DeployLinux
+    environment:
+      name: ${{ parameters.environment }}
+      resourceType: virtualMachine
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: none
+          - download: none
+          - download: current
+            artifact: release
+          - bash: |
+              set -euo pipefail
+              cd "$(Pipeline.Workspace)/release"
+              sha256sum -c SHA256SUMS
+              bash deploy-local.sh "$PWD"
+            displayName: Verify, deploy and check Linux release

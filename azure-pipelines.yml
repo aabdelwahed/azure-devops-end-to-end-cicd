@@ -1,0 +1,9 @@
+trigger:
+  branches:
+    include: [main]
+# GitHub PRs use this trigger. Azure Repos uses required build validation policies.
+pr:
+  branches:
+    include: [main]
+stages:
+- template: pipelines/build.yml
