@@ -26,7 +26,7 @@ Preparation environment: Linux, Node.js 22.16.0, npm 10.9.2 and Nginx. Target ru
 | Key Vault WIF, OpenTelemetry and alert delivery | Pending |
 | Optional Docker build and image scan | Pending |
 
-Local results are not evidence of a completed Azure deployment. Do not publish a production-ready claim. The original guide documents the earlier lab; this functional reconstruction requires a fresh validation run. The optional telemetry SDK is not installed or locked in the base application.
+Local results are not evidence of a completed Azure deployment. Production readiness has not been established. The original guide documents the earlier lab; this functional reconstruction requires a fresh validation run. The optional telemetry SDK is not installed or locked in the base application.
 
 ## Browser acceptance checklist
 

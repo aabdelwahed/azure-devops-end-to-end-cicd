@@ -1,6 +1,6 @@
 # Azure DevOps End-to-End CI/CD — Public Lab Guide
 
-ReleaseGuard v1.0 · December 2026 · Full functional portfolio edition
+ReleaseGuard v1.0 · December 2026 · End-to-end DevSecOps lab
 
 ## Before you start
 
@@ -14,7 +14,7 @@ Follow [APPLICATION.md](APPLICATION.md) for the API, policy and user workflow. S
 
 ## Sprint 1 — Boards and source control
 
-1. Create a private GitHub repository `azure-devops-end-to-end-cicd` without starter files. Extract this package, review it, scan it for secrets, and push an initial `main` commit. See publication instructions in the chat or use normal Git workflow. Do not upload the original PDF or real environment files.
+1. Use a reviewed fork or a private lab copy of this repository with a `main` branch. Scan the source for secrets before connecting it to Azure DevOps. Keep real environment files and credentials outside source control.
 2. At dev.azure.com create a private project with Agile process and Git version control. Connect the Azure Boards GitHub app to only this GitHub repository (Project settings > GitHub connections). Install/authorize the Azure Pipelines GitHub app for only this repository when creating CI. GitHub is the source of truth. Optionally import the reviewed commit into Azure Repos for a separate lab; do not maintain two divergent sources. Use Git Credential Manager or SSH; never use `credential.helper store`.
 3. Install the Azure DevOps CLI extension and authenticate as a user authorized to create work items:
 
@@ -148,6 +148,6 @@ Review the lockfile, licenses and Trivy results. `telemetry.cjs` preloads the SD
 - Azure deployment fails: inspect the resource group's deployment operations, runtime availability, quota, WIF scope and CLI error. Avoid printing app settings or secret values.
 - Cost control: delete only the dedicated lab resource group after confirming its contents and retaining required evidence. Use `az group delete -n YOUR_LAB_RG` interactively after review. Key Vault purge protection retains the soft-deleted vault until its retention period expires. Remove lab agents from environments, uninstall their services using official agent instructions, and destroy disposable VMs. Remove service connections, temporary roles, demo secret and any registration tokens. No automated destructive cleanup is supplied.
 
-## Evidence to publish
+## Validation evidence
 
-Publish sanitized CI test results, blocked PR, approval history, artifact checksum and commit, successful staging/production health checks, Bicep what-if, Key Vault retrieval status and telemetry screenshots only after the corresponding tests pass. Never show account/subscription IDs, access tokens, secret values, internal hosts or live IPs. Replace the original downloadable blog PDF with a reviewed sanitized edition before linking it publicly. This repository supplies the full updated Markdown guide; the original PDF is not included.
+Collect sanitized CI test results, blocked PR, approval history, artifact checksum and commit, successful staging/production health checks, Bicep what-if, Key Vault retrieval status and telemetry screenshots only after the corresponding tests pass. Never show account/subscription IDs, access tokens, secret values, internal hosts or live IPs. This repository supplies the full updated Markdown guide; the original PDF is not included.

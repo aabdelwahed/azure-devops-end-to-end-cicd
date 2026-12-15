@@ -1,6 +1,6 @@
 # Azure DevOps End-to-End CI/CD — ReleaseGuard
 
-**v1.0 · Full functional portfolio edition**
+**v1.0 · End-to-end DevSecOps lab**
 
 ReleaseGuard is a release-readiness and deployment operations application developed as a modernized reconstruction of Ahmed Abdelwahed's five-sprint Azure DevOps lab. It replaces the original static monitoring portal with a working, dependency-free Node.js application. The project demonstrates secure software delivery from planning and pull requests through testing, infrastructure provisioning, staging, production, and operational verification.
 
@@ -65,7 +65,7 @@ Use a new output directory for subsequent packages. Optional local container: `d
 
 ## Full implementation
 
-Follow [GitHub publication](docs/PUBLISH.md), [the complete five-sprint lab](docs/LAB-GUIDE.md), [17-part implementation index](docs/IMPLEMENTATION-INDEX.md), [application guide](docs/APPLICATION.md), [security notes](docs/SECURITY.md), [modernization notes](docs/MODERNIZATION.md) and [validation results](docs/VALIDATION.md).
+Follow [the complete five-sprint lab](docs/LAB-GUIDE.md), [17-part implementation index](docs/IMPLEMENTATION-INDEX.md), [application guide](docs/APPLICATION.md), [security notes](docs/SECURITY.md), [modernization notes](docs/MODERNIZATION.md) and [validation results](docs/VALIDATION.md).
 
 | File | Purpose |
 |---|---|
@@ -84,4 +84,4 @@ Use a private Azure DevOps project, disposable Linux targets, reviewed scanner i
 
 ## Provenance
 
-Based on the author's original Azure DevOps Complete Project Guide (five sprints, 17 indexed parts). The original application source was not available in full. ReleaseGuard is newly authored, not an exact copy of the original portal. Original PDF/screenshots and sensitive environment details are excluded. Replace the original downloadable PDF with a reviewed sanitized edition before linking it publicly. No open-source license has been selected. See the validation document for the distinction between tested local functionality and pending Azure execution.
+Based on the author's original Azure DevOps Complete Project Guide (five sprints, 17 indexed parts). The original application source was not available in full. ReleaseGuard is newly authored, not an exact copy of the original portal. Original PDF/screenshots and sensitive environment details are excluded. No open-source license has been selected. See the validation document for the distinction between tested local functionality and pending Azure execution.
